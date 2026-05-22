@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Unit {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  rooms     Room[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("units")
+}
+
+model Room {
+  id        String    @id @default(uuid())
+  name      String
+  capacity  Int
+  unitId    String    @map("unit_id")
+  unit      Unit      @relation(fields: [unitId], references: [id])
+  bookings  Booking[]
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@map("rooms")
+}
+
+model Booking {
+  id                String   @id @default(uuid())
+  roomId            String   @map("room_id")
+  room              Room     @relation(fields: [roomId], references: [id])
+  meetingDate       DateTime @map("meeting_date") @db.Date
+  startTime         String   @map("start_time")
+  endTime           String   @map("end_time")
+  participantCount  Int      @map("participant_count")
+  consumptionType   String   @map("consumption_type")
+  consumptionNominal Decimal @map("consumption_nominal") @db.Decimal(12, 2)
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("bookings")
+}
